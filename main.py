@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Write the inspired-by Mahogany Teakwood candle recipe entry."""
+"""Kitchen candle entry for make.fun.
+
+Writes an original, inspired-by Mahogany Teakwood candle recipe to
+/output/entry.txt, or to an optional output path given as the first argument.
+The recipe uses 150 g soy wax, a 12 g fragrance blend (8% load), and a 0.5 g
+cotton wick, for 162.5 g total. Pass --check to print the character and weight
+checks without writing a file.
+"""
 
 import os
 import sys
@@ -19,10 +26,36 @@ Fragrance (12 g, 8% of wax): 4.0 g mahogany, 3.5 g black teakwood, 3.0 g dark oa
 
 Burn safety: Never leave a lit candle unattended; keep it away from drafts, children and pets."""
 
+WAX_G = 150.0
+FRAGRANCE_G = 4.0 + 3.5 + 3.0 + 1.5
+WICK_G = 0.5
+
+
+def check() -> None:
+    chars = len(RECIPE)
+    total_poured = WAX_G + FRAGRANCE_G
+    total = total_poured + WICK_G
+    load_pct = FRAGRANCE_G / WAX_G * 100.0
+    print(f"Characters: {chars} / 1000")
+    print(f"Wax: {WAX_G:g} g")
+    print(f"Fragrance: {FRAGRANCE_G:g} g ({load_pct:.1f}% of wax)")
+    print(f"Poured wax + fragrance: {total_poured:g} g")
+    print(f"Total including wick: {total:g} g")
+    assert 1 <= chars <= 1000
+    assert abs(FRAGRANCE_G - 12.0) < 1e-9
+    assert abs(load_pct - 8.0) < 1e-9
+    assert abs(total_poured - 162.0) < 1e-9
+    assert abs(total - 162.5) < 1e-9
+    print("Character and weight checks: OK")
+
 
 def main() -> None:
     os.umask(0o022)
-    out_path = sys.argv[1] if len(sys.argv) > 1 else "/output/entry.txt"
+    args = sys.argv[1:]
+    if args and args[0] == "--check":
+        check()
+        return
+    out_path = args[0] if args else "/output/entry.txt"
     parent = os.path.dirname(out_path)
     if parent:
         os.makedirs(parent, exist_ok=True)
